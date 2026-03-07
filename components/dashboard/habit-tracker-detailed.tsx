@@ -158,14 +158,17 @@ export default function HabitTrackerDetailed({
             const isChecked = checkedHabits.has(habit.id)
 
             return (
-              <Card key={habit.id} className="p-6 hover:shadow-lg transition-shadow">
+              <Card
+                key={habit.id}
+                className="p-6 bg-gradient-to-br from-card to-card/80 border-2 border-border hover:border-primary/50 hover:shadow-xl transition-all duration-300 rounded-xl"
+              >
                 <div className="flex items-start justify-between mb-4">
                   <div className="flex-1">
-                    <h3 className="font-semibold text-lg text-foreground">
+                    <h3 className="font-bold text-xl text-foreground">
                       {habit.name}
                     </h3>
                     {habit.description && (
-                      <p className="text-sm text-muted-foreground mt-1">
+                      <p className="text-sm text-muted-foreground mt-2 italic">
                         {habit.description}
                       </p>
                     )}
@@ -173,22 +176,22 @@ export default function HabitTrackerDetailed({
                   <Button
                     size="icon"
                     variant="ghost"
-                    className="text-muted-foreground hover:text-destructive"
+                    className="text-muted-foreground hover:text-destructive hover:bg-destructive/10"
                   >
                     <X className="w-4 h-4" />
                   </Button>
                 </div>
 
-                <div className="flex items-center gap-3 mb-4">
-                  <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-muted">
-                    <Flame className="w-4 h-4 text-orange-500" />
-                    <span className="text-sm font-semibold text-foreground">
-                      {streak} days
+                <div className="flex items-center gap-2 mb-5 flex-wrap">
+                  <div className="flex items-center gap-2 px-4 py-2 rounded-full bg-gradient-to-r from-orange-500/20 to-red-500/20 border border-orange-500/30">
+                    <Flame className="w-5 h-5 text-orange-500" />
+                    <span className="text-sm font-bold text-foreground">
+                      {streak}-day streak
                     </span>
                   </div>
-                  <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-muted">
-                    <Calendar className="w-4 h-4 text-blue-500" />
-                    <span className="text-sm text-muted-foreground">
+                  <div className="flex items-center gap-2 px-4 py-2 rounded-full bg-gradient-to-r from-blue-500/20 to-cyan-500/20 border border-blue-500/30">
+                    <Calendar className="w-5 h-5 text-blue-500" />
+                    <span className="text-sm font-semibold text-muted-foreground capitalize">
                       {habit.frequency}
                     </span>
                   </div>
@@ -196,37 +199,37 @@ export default function HabitTrackerDetailed({
 
                 <button
                   onClick={() => handleToggleHabit(habit.id)}
-                  className="w-full flex items-center gap-3 p-3 rounded-lg border border-border hover:border-primary/50 hover:bg-primary/5 transition-all"
+                  className={`w-full flex items-center gap-4 p-4 rounded-lg font-semibold text-base transition-all duration-200 ${
+                    isChecked
+                      ? 'bg-primary/20 border-2 border-primary text-foreground'
+                      : 'bg-muted/50 border-2 border-muted hover:border-primary hover:bg-primary/10'
+                  }`}
                 >
                   <div>
                     {isChecked ? (
-                      <CheckCircle2 className="w-6 h-6 text-primary" />
+                      <CheckCircle2 className="w-6 h-6 text-primary animate-pulse" />
                     ) : (
                       <Circle className="w-6 h-6 text-muted-foreground" />
                     )}
                   </div>
-                  <p
-                    className={`font-medium transition-all ${
-                      isChecked
-                        ? 'text-muted-foreground line-through'
-                        : 'text-foreground'
-                    }`}
-                  >
-                    {isChecked ? 'Completed today' : 'Mark as complete'}
+                  <p className={`transition-all ${isChecked ? 'line-through opacity-70' : ''}`}>
+                    {isChecked ? '✓ Completed today' : 'Mark as complete'}
                   </p>
                 </button>
 
-                <div className="mt-4 pt-4 border-t border-border">
+                <div className="mt-5 pt-5 border-t-2 border-border/50">
                   <div className="flex justify-between items-center">
-                    <p className="text-xs text-muted-foreground">
+                    <p className="text-xs font-semibold text-muted-foreground">
                       This week: 3/7 days
                     </p>
-                    <div className="flex gap-1">
+                    <div className="flex gap-1.5">
                       {Array.from({ length: 7 }).map((_, i) => (
                         <div
                           key={i}
-                          className={`w-3 h-3 rounded-full ${
-                            i < 3 ? 'bg-primary' : 'bg-muted'
+                          className={`w-4 h-4 rounded-full transition-all ${
+                            i < 3
+                              ? 'bg-gradient-to-br from-primary to-accent scale-125'
+                              : 'bg-muted'
                           }`}
                         />
                       ))}

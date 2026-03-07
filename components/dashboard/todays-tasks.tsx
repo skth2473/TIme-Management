@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { Card } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
+import { Input } from '@/components/ui/input'
 import { CheckCircle2, Circle, Plus, Trash2 } from 'lucide-react'
 
 interface Task {
@@ -30,6 +31,8 @@ export default function TodaysTasks({ tasks }: TodaysTasksProps) {
   const [checkedTasks, setCheckedTasks] = useState<Set<string>>(
     new Set(tasks.filter((t) => t.status === 'completed').map((t) => t.id)),
   )
+  const [newTaskTitle, setNewTaskTitle] = useState('')
+  const [showAddTask, setShowAddTask] = useState(false)
 
   const handleToggleTask = (taskId: string) => {
     const newChecked = new Set(checkedTasks)
@@ -41,20 +44,60 @@ export default function TodaysTasks({ tasks }: TodaysTasksProps) {
     setCheckedTasks(newChecked)
   }
 
+  const handleAddTask = () => {
+    if (newTaskTitle.trim()) {
+      console.log('[v0] Creating new task:', newTaskTitle)
+      setNewTaskTitle('')
+      setShowAddTask(false)
+    }
+  }
+
   const completionRate =
     tasks.length > 0 ? Math.round((checkedTasks.size / tasks.length) * 100) : 0
 
   return (
     <Card className="p-6">
       <div className="mb-6">
-        <div className="flex items-center justify-between mb-2">
+        <div className="flex items-center justify-between mb-4">
           <h2 className="text-2xl font-bold text-foreground">
             Today's Tasks
           </h2>
-          <span className="text-sm font-semibold text-primary">
-            {completionRate}% Complete
-          </span>
+          <div className="flex gap-2">
+            <span className="text-sm font-semibold text-primary">
+              {completionRate}% Complete
+            </span>
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => setShowAddTask(!showAddTask)}
+              className="gap-2"
+            >
+              <Plus className="w-4 h-4" />
+              Add Task
+            </Button>
+          </div>
         </div>
+        {showAddTask && (
+          <div className="flex gap-2 mb-4">
+            <Input
+              placeholder="What's your new task?"
+              value={newTaskTitle}
+              onChange={(e) => setNewTaskTitle(e.target.value)}
+              onKeyPress={(e) => e.key === 'Enter' && handleAddTask()}
+              autoFocus
+            />
+            <Button onClick={handleAddTask} size="sm">
+              Create
+            </Button>
+            <Button
+              onClick={() => setShowAddTask(false)}
+              size="sm"
+              variant="ghost"
+            >
+              Cancel
+            </Button>
+          </div>
+        )}
         <div className="w-full bg-muted rounded-full h-2">
           <div
             className="bg-primary h-2 rounded-full transition-all duration-300"

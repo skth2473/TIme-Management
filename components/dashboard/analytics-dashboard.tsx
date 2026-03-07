@@ -13,7 +13,6 @@ import {
   CartesianGrid,
   Tooltip,
   Legend,
-  ResponsiveContainer,
 } from 'recharts'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import {
@@ -111,27 +110,25 @@ export default function AnalyticsDashboard() {
                   color: 'hsl(var(--chart-2))',
                 },
               }}
-              className="h-[300px]"
+              className="h-[300px] w-full"
             >
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={weeklyData}>
-                  <CartesianGrid strokeDasharray="3 3" />
-                  <XAxis dataKey="day" />
-                  <YAxis />
-                  <ChartTooltip content={<ChartTooltipContent />} />
-                  <Legend />
-                  <Bar
-                    dataKey="completed"
-                    fill="var(--color-completed)"
-                    name="Completed"
-                  />
-                  <Bar
-                    dataKey="planned"
-                    fill="var(--color-planned)"
-                    name="Planned"
-                  />
-                </BarChart>
-              </ResponsiveContainer>
+              <BarChart data={weeklyData}>
+                <CartesianGrid strokeDasharray="3 3" />
+                <XAxis dataKey="day" />
+                <YAxis />
+                <ChartTooltip content={<ChartTooltipContent />} />
+                <Legend />
+                <Bar
+                  dataKey="completed"
+                  fill="var(--color-completed)"
+                  name="Completed"
+                />
+                <Bar
+                  dataKey="planned"
+                  fill="var(--color-planned)"
+                  name="Planned"
+                />
+              </BarChart>
             </ChartContainer>
           </CardContent>
         </Card>
@@ -148,10 +145,9 @@ export default function AnalyticsDashboard() {
                 Health: { label: 'Health', color: 'hsl(var(--chart-3))' },
                 Personal: { label: 'Personal', color: 'hsl(var(--chart-4))' },
               }}
-              className="h-[300px]"
+              className="h-[300px] w-full flex justify-center"
             >
-              <ResponsiveContainer width="100%" height="100%">
-                <PieChart>
+              <PieChart width={300} height={300}>
                   <Pie
                     data={categoryData}
                     cx="50%"
@@ -169,9 +165,7 @@ export default function AnalyticsDashboard() {
                       />
                     ))}
                   </Pie>
-                  <ChartTooltip content={<ChartTooltipContent />} />
                 </PieChart>
-              </ResponsiveContainer>
             </ChartContainer>
           </CardContent>
         </Card>
@@ -189,25 +183,23 @@ export default function AnalyticsDashboard() {
                 color: 'hsl(var(--chart-1))',
               },
             }}
-            className="h-[300px]"
+            className="h-[300px] w-full"
           >
-            <ResponsiveContainer width="100%" height="100%">
-              <LineChart data={productivityTrend}>
-                <CartesianGrid strokeDasharray="3 3" />
-                <XAxis dataKey="week" />
-                <YAxis domain={[0, 100]} />
-                <ChartTooltip content={<ChartTooltipContent />} />
-                <Legend />
-                <Line
-                  type="monotone"
-                  dataKey="score"
-                  stroke="var(--color-score)"
-                  name="Productivity Score"
-                  strokeWidth={2}
-                  dot={{ fill: 'var(--color-score)', r: 4 }}
-                />
-              </LineChart>
-            </ResponsiveContainer>
+            <LineChart data={productivityTrend}>
+              <CartesianGrid strokeDasharray="3 3" />
+              <XAxis dataKey="week" />
+              <YAxis domain={[0, 100]} />
+              <ChartTooltip content={<ChartTooltipContent />} />
+              <Legend />
+              <Line
+                type="monotone"
+                dataKey="score"
+                stroke="var(--color-score)"
+                name="Productivity Score"
+                strokeWidth={2}
+                dot={{ fill: 'var(--color-score)', r: 4 }}
+              />
+            </LineChart>
           </ChartContainer>
         </CardContent>
       </Card>

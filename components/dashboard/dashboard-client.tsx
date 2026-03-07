@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import TodaysTasks from './todays-tasks'
@@ -28,6 +28,11 @@ export default function DashboardClient({
 }: DashboardClientProps) {
   const router = useRouter()
   const [activeTab, setActiveTab] = useState('overview')
+  const [isMounted, setIsMounted] = useState(false)
+
+  useEffect(() => {
+    setIsMounted(true)
+  }, [])
 
   const handleSignOut = async () => {
     const supabase = createClient()
@@ -49,13 +54,15 @@ export default function DashboardClient({
             <h1 className="text-3xl font-bold text-foreground">
               Welcome back, {userName}!
             </h1>
-            <p className="text-muted-foreground mt-1">
-              {new Date().toLocaleDateString('en-US', {
-                weekday: 'long',
-                month: 'long',
-                day: 'numeric',
-              })}
-            </p>
+            {isMounted && (
+              <p className="text-muted-foreground mt-1">
+                {new Date().toLocaleDateString('en-US', {
+                  weekday: 'long',
+                  month: 'long',
+                  day: 'numeric',
+                })}
+              </p>
+            )}
           </div>
           <Button
             onClick={handleSignOut}
