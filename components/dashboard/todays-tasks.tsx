@@ -5,7 +5,7 @@ import { Card } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
-import { CheckCircle2, Circle, Plus, Trash2 } from 'lucide-react'
+import { CheckCircle2, Circle, Plus, Trash2, Loader2 } from 'lucide-react'
 
 interface Task {
   id: string
@@ -27,12 +27,15 @@ const priorityColors: Record<string, string> = {
   low: 'text-emerald-600 bg-emerald-50 dark:bg-emerald-900/20',
 }
 
-export default function TodaysTasks({ tasks }: TodaysTasksProps) {
+export default function TodaysTasks({ tasks: initialTasks }: TodaysTasksProps) {
+  const [tasks, setTasks] = useState<Task[]>(initialTasks)
   const [checkedTasks, setCheckedTasks] = useState<Set<string>>(
-    new Set(tasks.filter((t) => t.status === 'completed').map((t) => t.id)),
+    new Set(initialTasks.filter((t) => t.status === 'completed').map((t) => t.id)),
   )
   const [newTaskTitle, setNewTaskTitle] = useState('')
   const [showAddTask, setShowAddTask] = useState(false)
+  const [isLoading, setIsLoading] = useState(false)
+  const [error, setError] = useState<string | null>(null)
 
   const handleToggleTask = (taskId: string) => {
     const newChecked = new Set(checkedTasks)
@@ -44,11 +47,35 @@ export default function TodaysTasks({ tasks }: TodaysTasksProps) {
     setCheckedTasks(newChecked)
   }
 
-  const handleAddTask = () => {
-    if (newTaskTitle.trim()) {
-      console.log('[v0] Creating new task:', newTaskTitle)
+  const handleAddTask = async () => {
+    if (!newTaskTitle.trim()) return
+
+    setIsLoading(true)
+    setError(null)
+
+    try {
+      const response = await fetch('/api/tasks/create', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          title: newTaskTitle.trim(),
+          priority: 'medium',
+        }),
+      })
+
+      if (!response.ok) {
+        throw new Error('Failed to create task')
+      }
+
+      const newTask = await response.json()
+      setTasks([newTask, ...tasks])
       setNewTaskTitle('')
       setShowAddTask(false)
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to create task')
+      console.error('[v0] Error creating task:', err)
+    } finally {
+      setIsLoading(false)
     }
   }
 
@@ -59,9 +86,14 @@ export default function TodaysTasks({ tasks }: TodaysTasksProps) {
     <Card className="p-6">
       <div className="mb-6">
         <div className="flex items-center justify-between mb-4">
-          <h2 className="text-2xl font-bold text-foreground">
-            Today's Tasks
-          </h2>
+          <div>
+            <h2 className="text-2xl font-bold text-foreground">
+              Today's Tasks
+            </h2>
+            <p className="text-sm text-muted-foreground mt-1">
+              {tasks.length} {tasks.length === 1 ? 'task' : 'tasks'}
+            </p>
+          </div>
           <div className="flex gap-2">
             <span className="text-sm font-semibold text-primary">
               {completionRate}% Complete
@@ -78,24 +110,46 @@ export default function TodaysTasks({ tasks }: TodaysTasksProps) {
           </div>
         </div>
         {showAddTask && (
-          <div className="flex gap-2 mb-4">
-            <Input
-              placeholder="What's your new task?"
-              value={newTaskTitle}
-              onChange={(e) => setNewTaskTitle(e.target.value)}
-              onKeyPress={(e) => e.key === 'Enter' && handleAddTask()}
-              autoFocus
-            />
-            <Button onClick={handleAddTask} size="sm">
-              Create
-            </Button>
-            <Button
-              onClick={() => setShowAddTask(false)}
-              size="sm"
-              variant="ghost"
-            >
-              Cancel
-            </Button>
+          <div className="mb-4">
+            <div className="flex gap-2 mb-2">
+              <Input
+                placeholder="What's your new task?"
+                value={newTaskTitle}
+                onChange={(e) => setNewTaskTitle(e.target.value)}
+                onKeyPress={(e) => e.key === 'Enter' && !isLoading && handleAddTask()}
+                disabled={isLoading}
+                autoFocus
+              />
+              <Button
+                onClick={handleAddTask}
+                size="sm"
+                disabled={isLoading || !newTaskTitle.trim()}
+                className="gap-2"
+              >
+                {isLoading ? (
+                  <>
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                    Creating...
+                  </>
+                ) : (
+                  'Create'
+                )}
+              </Button>
+              <Button
+                onClick={() => {
+                  setShowAddTask(false)
+                  setError(null)
+                }}
+                size="sm"
+                variant="ghost"
+                disabled={isLoading}
+              >
+                Cancel
+              </Button>
+            </div>
+            {error && (
+              <p className="text-sm text-destructive">{error}</p>
+            )}
           </div>
         )}
         <div className="w-full bg-muted rounded-full h-2">
@@ -106,20 +160,25 @@ export default function TodaysTasks({ tasks }: TodaysTasksProps) {
         </div>
       </div>
 
-      {tasks.length === 0 ? (
-        <div className="text-center py-12">
-          <Circle className="w-12 h-12 text-muted-foreground mx-auto mb-4 opacity-50" />
-          <p className="text-muted-foreground mb-4">
-            No tasks scheduled for today
-          </p>
-          <Button className="gap-2">
-            <Plus className="w-4 h-4" />
-            Add Task
-          </Button>
-        </div>
-      ) : (
-        <div className="space-y-3">
-          {tasks.map((task) => (
+      <div className="space-y-3">
+        {tasks.length === 0 ? (
+          <div className="text-center py-8">
+            <Circle className="w-12 h-12 text-muted-foreground mx-auto mb-4 opacity-50" />
+            <p className="text-muted-foreground mb-4">
+              No tasks scheduled for today
+            </p>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setShowAddTask(true)}
+              className="gap-2"
+            >
+              <Plus className="w-4 h-4" />
+              Add Task
+            </Button>
+          </div>
+        ) : (
+          tasks.map((task) => (
             <div
               key={task.id}
               className="flex items-start gap-3 p-4 rounded-lg border border-border hover:border-primary/50 transition-colors group"
@@ -174,9 +233,9 @@ export default function TodaysTasks({ tasks }: TodaysTasksProps) {
                 </Button>
               </div>
             </div>
-          ))}
-        </div>
-      )}
+          ))
+        )}
+      </div>
     </Card>
   )
 }
